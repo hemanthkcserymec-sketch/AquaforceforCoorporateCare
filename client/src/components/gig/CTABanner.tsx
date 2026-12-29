@@ -22,36 +22,43 @@ export default function CTABanner({
   const formattedMrp = `₹${mrpPrice.toLocaleString("en-IN")}`;
 
   return (
-    <section className="relative w-full h-[620px] xs:h-[660px] sm:h-[480px] md:h-[520px] lg:h-[550px] min-h-[620px] xs:min-h-[660px] sm:min-h-[480px] md:min-h-[520px] lg:min-h-[550px] overflow-hidden flex items-end sm:items-center">
-      {/* Mobile Background Image */}
-      <div className="sm:hidden absolute inset-0 z-0">
+    <section className="relative w-full h-auto sm:h-[480px] md:h-[520px] lg:h-[550px] sm:min-h-[480px] md:min-h-[520px] lg:min-h-[550px] overflow-hidden flex flex-col sm:flex-row sm:items-center bg-[#060709]">
+      {/* Mobile Full Uncropped Image */}
+      <div className="sm:hidden relative w-full aspect-[1170/720] z-0 bg-[#060709]">
         <Image
           src="/All%20the%20images/06-final-cta/facility-care-cta.png"
           alt="Facility team operating AquaForce 1400 on corporate campus"
           fill
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-contain object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 via-30% to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#060709] via-[#060709]/65 to-transparent pointer-events-none" />
       </div>
 
-      {/* Desktop Background Image */}
-      <div className="hidden sm:block absolute inset-0 z-0 bg-[#060709]">
-        <div className="absolute inset-y-0 right-0 w-[72%] lg:w-[66%]">
+      {/* Desktop Background Image (Full height uncropped with smooth left fade) */}
+      <div className="hidden sm:flex justify-end items-center absolute inset-0 z-0 bg-[#060709] pointer-events-none">
+        <div
+          className="relative h-full max-w-full aspect-[1170/720]"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.8) 14%, black 26%, black 100%)",
+            maskImage:
+              "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.8) 14%, black 26%, black 100%)",
+          }}
+        >
           <Image
             src="/All%20the%20images/06-final-cta/facility-care-cta.png"
             alt="Facility team operating AquaForce 1400 on corporate campus"
             fill
             sizes="72vw"
-            className="object-cover object-center"
+            className="object-contain object-right"
           />
-          <div className="absolute inset-y-0 left-0 w-44 lg:w-64 bg-gradient-to-r from-[#060709] via-[#060709]/80 to-transparent pointer-events-none" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060709] via-[#060709]/90 via-36% to-transparent to-58% pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060709] via-[#060709]/88 via-34% to-transparent to-56% pointer-events-none" />
       </div>
 
       {/* Content Container */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-12 md:px-16 lg:px-20 xl:px-24 pb-8 xs:pb-10 sm:pb-0 py-0 sm:py-8 md:py-10 flex flex-col justify-end sm:justify-center items-center sm:items-start text-center sm:text-left">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-12 md:px-16 lg:px-20 xl:px-24 pb-10 sm:pb-0 pt-2 sm:py-8 md:py-10 flex flex-col justify-end sm:justify-center items-center sm:items-start text-center sm:text-left">
         <ScrollReveal
           direction="up"
           className="w-full max-w-[340px] sm:max-w-[623px] flex flex-col items-center sm:items-start"

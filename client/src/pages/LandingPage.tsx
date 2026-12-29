@@ -143,14 +143,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             delay={0.12}
             className="w-full max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-[756fr_500fr] gap-4 md:gap-[24px]"
           >
-            <div className="h-[220px] sm:h-[320px] md:h-[440px] rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
+            <div className="aspect-[1050/720] md:aspect-auto md:h-[440px] rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
               <img
                 src="/All%20the%20images/02-why-aquaforce/office-entrance-cleaning.png"
                 alt="Technician pressure-washing corporate office entrance walkway"
-                className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]"
+                className="w-full h-full object-cover object-[center_20%] transition-transform duration-500 hover:scale-[1.03]"
               />
             </div>
-            <div className="h-[220px] sm:h-[320px] md:h-[440px] rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
+            <div className="aspect-[1050/840] md:aspect-auto md:h-[440px] rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
               <img
                 src="/All%20the%20images/02-why-aquaforce/facility-maintenance.png"
                 alt="Facility team vacuuming commercial office corridor"

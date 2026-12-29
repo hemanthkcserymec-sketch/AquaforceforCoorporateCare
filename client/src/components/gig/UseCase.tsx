@@ -117,7 +117,7 @@ export default function UseCase({ applications }: UseCaseProps) {
 
           {/* Right Preview Panel (Selected Application) */}
           <div className="flex flex-col items-start gap-3.5 lg:gap-[16px] w-full">
-            <div className="relative w-full h-[230px] sm:h-[340px] lg:h-[464px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
+            <div className="relative w-full aspect-[1050/672] max-h-[540px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
               <Image
                 src={currentItem.image}
                 alt={currentItem.title}
