@@ -9,6 +9,7 @@ import FourSteps from '../components/gig/FourSteps';
 import UseCase from '../components/gig/UseCase';
 import Testimonials from '../components/gig/Testimonials';
 import CTABanner from '../components/gig/CTABanner';
+import ScrollReveal, { ScrollRevealStagger, ScrollRevealItem } from '../components/gig/ScrollReveal';
 import type { ProductData, ReviewItem, UserProfile } from '../types';
 
 interface LandingPageProps {
@@ -19,7 +20,7 @@ interface LandingPageProps {
   onInquireNow: () => void;
 }
 
-const DESKTOP_STATS = [
+const STATS = [
   {
     icon: Battery,
     kicker: 'BATTERY',
@@ -46,13 +47,6 @@ const DESKTOP_STATS = [
   },
 ];
 
-const MOBILE_SPECS = [
-  { kicker: 'PRESSURE', value: '1400 PSI', sub: 'Up to' },
-  { kicker: 'OPERATION', value: 'Cordless', sub: 'Battery powered' },
-  { kicker: 'RUNTIME', value: 'Up to 3 hrs', sub: 'Continuous use' },
-  { kicker: 'PORTABILITY', value: 'Carry bag', sub: 'Included' },
-];
-
 export const LandingPage: React.FC<LandingPageProps> = ({
   product,
   user,
@@ -65,11 +59,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const applications = product?.applications;
 
   return (
-    <div className="min-h-screen w-full bg-white flex flex-col">
+    <main className="min-h-screen w-full bg-white flex flex-col">
       <Navbar user={user} onBuyNow={onBuyNow} onInquireNow={onInquireNow} />
 
-      <main className="relative z-10 w-full bg-white">
-        {/* 01 — Hero Section (Flow 3 Desktop 2222-191 & Mobile 2222-596) */}
+      <div className="relative z-[2] bg-white lg:shadow-[0_30px_60px_rgba(0,0,0,0.4)]">
+        {/* 01 — GIG_Workers 4-Slide Hero Layout */}
         <GigHero
           salePrice={salePrice}
           mrpPrice={mrpPrice}
@@ -77,107 +71,99 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onInquireNow={onInquireNow}
         />
 
-        {/* Desktop Red Marquee Strip (Hidden on Mobile per 2222-596) */}
+        {/* Sale Ticker Marquee */}
         <SaleTicker />
 
-        {/* Spec Strip: Desktop 4-col bar / Mobile 2x2 white bordered cards */}
-        <section aria-label="Key Specifications" className="w-full">
-          {/* Desktop Spec Strip */}
-          <div className="hidden md:flex w-full h-[197px] px-8 lg:px-[80px] py-[32px] bg-[#F8F8F8] flex-row justify-center items-center gap-12 lg:gap-[88px]">
-            {DESKTOP_STATS.map((stat, idx) => {
-              const Icon = stat.icon;
-              return (
-                <React.Fragment key={stat.kicker}>
-                  {idx > 0 && <div className="w-[1px] h-[64px] bg-[#E5E7EB] shrink-0" />}
-                  <div className="flex flex-col items-center gap-[10px]">
-                    <div className="w-[36px] h-[36px] flex items-center justify-center text-[#1F2937]">
-                      <Icon className="w-[26px] h-[26px] stroke-[1.6]" />
+        {/* Stats Strip with GIG_Workers ScrollRevealStagger */}
+        <section className="bg-[#f8f9fb] border-y border-slate-200/70 py-5 sm:py-7 lg:py-8 w-full">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-8 lg:px-[80px]">
+            <ScrollRevealStagger
+              className="grid grid-cols-2 lg:grid-cols-4 items-center"
+              staggerDelay={0.1}
+            >
+              {STATS.map((stat, idx) => {
+                const Icon = stat.icon;
+                const borderClasses =
+                  idx === 0
+                    ? 'border-r border-b lg:border-b-0 border-slate-200/80'
+                    : idx === 1
+                    ? 'border-b lg:border-b-0 lg:border-r border-slate-200/80'
+                    : idx === 2
+                    ? 'border-r border-slate-200/80'
+                    : '';
+                return (
+                  <ScrollRevealItem
+                    key={stat.kicker}
+                    className={`flex flex-col items-center justify-center text-center px-2.5 sm:px-4 py-3 sm:py-2 ${borderClasses}`}
+                  >
+                    <div className="h-10 sm:h-12 flex items-center justify-center mb-1 text-[#1F2937]">
+                      <Icon className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.6]" />
                     </div>
-                    <span className="font-open-sans font-semibold text-[10px] leading-[14px] tracking-[0.04em] uppercase text-[#9CA3AF]">
+                    <span className="font-open-sans text-[9px] sm:text-[10px] font-bold tracking-[0.14em] uppercase text-[#9CA3AF] leading-tight">
                       {stat.kicker}
                     </span>
-                    <span className="font-montserrat font-extrabold text-[28px] lg:text-[32px] leading-[39px] text-[#111827] whitespace-nowrap">
+                    <span className="font-montserrat text-xl sm:text-3xl lg:text-[32px] font-black text-[#111827] my-0.5 tracking-tight leading-tight">
                       {stat.value}
                     </span>
-                    <span className="font-open-sans font-semibold text-[10px] leading-[14px] uppercase text-[#9CA3AF] text-center whitespace-nowrap">
+                    <span className="font-open-sans text-[9px] sm:text-[10px] font-bold tracking-[0.14em] uppercase text-[#9CA3AF] leading-tight">
                       {stat.sub}
                     </span>
-                  </div>
-                </React.Fragment>
-              );
-            })}
-          </div>
-
-          {/* Mobile 2x2 Spec Grid (2222-596) */}
-          <div className="md:hidden w-full bg-[#F4F7FB] px-4 py-6 grid grid-cols-2 gap-3">
-            {MOBILE_SPECS.map((item) => (
-              <div
-                key={item.kicker}
-                className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 flex flex-col items-start gap-1"
-              >
-                <span className="font-open-sans font-bold text-[10px] leading-[14px] tracking-[0.06em] uppercase text-[#0066CC]">
-                  {item.kicker}
-                </span>
-                <span className="font-montserrat font-extrabold text-[20px] leading-[1.25] text-[#0F1729]">
-                  {item.value}
-                </span>
-                <span className="font-open-sans font-normal text-[12px] leading-[1.3] text-[#475569]">
-                  {item.sub}
-                </span>
-              </div>
-            ))}
+                  </ScrollRevealItem>
+                );
+              })}
+            </ScrollRevealStagger>
           </div>
         </section>
 
-        {/* 02 — Why AquaForce® 1400? */}
-        <section className="w-full py-12 px-4 md:p-[80px] bg-white flex flex-col items-start gap-8 md:gap-[40px]">
+        {/* 02 — Why AquaForce® 1400? with ScrollReveal */}
+        <section className="w-full py-12 px-4 md:p-[80px] bg-white flex flex-col items-start gap-8 md:gap-[40px] overflow-x-hidden">
           <div className="w-full max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-[64px] items-start">
-            <div className="flex flex-col items-start gap-3 md:gap-[18px]">
-              {/* Eyebrow: Plain blue uppercase on Mobile (2222-596), Pill border on Desktop (2222-191) */}
-              <span className="md:hidden font-open-sans font-bold text-[11px] leading-[15px] tracking-[0.08em] uppercase text-[#0066CC]">
-                WHY AQUAFORCE® 1400?
-              </span>
-              <div className="hidden md:inline-flex items-center px-[12px] py-[6px] h-[27px] border border-[#005DA6] rounded-[99px] font-open-sans font-bold text-[11px] leading-[15px] uppercase tracking-[0.06em] text-[#111827]">
+            <ScrollReveal direction="left" className="flex flex-col items-start gap-3 md:gap-[18px]">
+              <div className="inline-flex items-center px-[12px] py-[6px] h-[27px] border border-[#005DA6] rounded-[99px] font-open-sans font-bold text-[11px] leading-[15px] uppercase tracking-[0.06em] text-[#111827]">
                 WHY AQUAFORCE® 1400?
               </div>
 
               <h2 className="font-montserrat font-medium text-[28px] md:text-[44px] leading-[1.12] text-[#0F1729]">
                 A Smarter Way to Handle Everyday Cleaning.
               </h2>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex flex-col gap-4">
+            <ScrollReveal direction="right" delay={0.1} className="flex flex-col gap-4">
               <p className="font-open-sans font-normal text-[15px] md:text-[20px] leading-[1.6] text-[#333340]">
                 Facility teams move between office entrances, parking areas and outdoor walkways, where access to power sockets or fixed water connections may be limited.
               </p>
               <p className="font-open-sans font-normal text-[15px] md:text-[20px] leading-[1.6] text-[#333340]">
                 With AquaForce® 1400, cordless battery power, flexible water intake and the included carry bag help facility teams manage routine cleaning across suitable commercial spaces.
               </p>
-            </div>
+            </ScrollReveal>
           </div>
 
-          <div className="w-full max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-[756fr_500fr] gap-4 md:gap-[24px]">
+          <ScrollReveal
+            direction="up"
+            delay={0.12}
+            className="w-full max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-[756fr_500fr] gap-4 md:gap-[24px]"
+          >
             <div className="h-[220px] sm:h-[320px] md:h-[440px] rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
               <img
                 src="/All%20the%20images/02-why-aquaforce/office-entrance-cleaning.png"
                 alt="Technician pressure-washing corporate office entrance walkway"
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]"
               />
             </div>
             <div className="h-[220px] sm:h-[320px] md:h-[440px] rounded-[12px] md:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
               <img
                 src="/All%20the%20images/02-why-aquaforce/facility-maintenance.png"
                 alt="Facility team vacuuming commercial office corridor"
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]"
               />
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
-        {/* 03 — Key Features (Cleaning Flexibility for Busy Facilities) */}
+        {/* 03 — Cleaning Flexibility for Busy Facilities (GIG_Workers EngineeredPerformance + Video Player) */}
         <EngineeredPerformance />
 
-        {/* 04 — How It Works (4 STEPS TO A Cleaner Home / Mobile 2222-596) */}
+        {/* 04 — A Cleaner Home (GIG_Workers FourSteps + Workbench & Stagger) */}
         <FourSteps />
 
         {/* 05 — Corporate & Facility Care Applications */}
@@ -185,7 +171,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         {/* Note: Comparison Table ("Why AquaForce® 1400 for Facility Care?") omitted as requested */}
 
-        {/* 06 — Testimonials (What AquaForce® Users Say) */}
+        {/* 06 — What AquaForce® Users Say (GIG_Workers Animated 3-Col Marquee) */}
         <Testimonials />
 
         {/* 07 — Bottom CTA Banner */}
@@ -195,9 +181,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           discountPercent={discountPercent}
           onBuyNow={onBuyNow}
         />
-      </main>
+      </div>
 
-      <Footer />
-    </div>
+      <Footer stickyReveal />
+    </main>
   );
 };

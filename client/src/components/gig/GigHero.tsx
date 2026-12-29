@@ -1,6 +1,8 @@
+import { useState, useEffect } from "react";
 import Image from "./NextImage";
 import { ArrowRight } from "lucide-react";
 import { useOrderModal } from "../../context/OrderModalContext";
+import EmiCodBadges from "./EmiCodBadges";
 
 interface GigHeroProps {
   salePrice?: number;
@@ -9,6 +11,8 @@ interface GigHeroProps {
   onInquireNow?: () => void;
 }
 
+const TOTAL_SLIDES = 4;
+
 export default function GigHero({
   salePrice = 46189,
   mrpPrice = 62418,
@@ -16,185 +20,617 @@ export default function GigHero({
   onInquireNow,
 }: GigHeroProps) {
   const { openModal } = useOrderModal();
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [mountedSlides, setMountedSlides] = useState<number[]>([0]);
+
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [touchEndX, setTouchEndX] = useState<number | null>(null);
+  const minSwipeDistance = 40;
+
+  // Stage-mount upcoming slides shortly after initial paint
+  useEffect(() => {
+    const delay = currentSlide === 0 && mountedSlides.length === 1 ? 600 : 150;
+    const timer = setTimeout(() => {
+      setMountedSlides((prev) => {
+        const next = (currentSlide + 1) % TOTAL_SLIDES;
+        return Array.from(new Set([...prev, currentSlide, next, 2, 3]));
+      });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [currentSlide, mountedSlides.length]);
+
+  // Auto-advance slides every 4.5 seconds matching GIG_Workers Hero
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % TOTAL_SLIDES);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [currentSlide]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEndX(null);
+    setTouchStartX(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEndX(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX === null || touchEndX === null) return;
+    const distance = touchStartX - touchEndX;
+    if (distance > minSwipeDistance) {
+      setCurrentSlide((prev) => (prev + 1) % TOTAL_SLIDES);
+    } else if (distance < -minSwipeDistance) {
+      setCurrentSlide((prev) => (prev - 1 + TOTAL_SLIDES) % TOTAL_SLIDES);
+    }
+  };
 
   const formattedSale = `₹${salePrice.toLocaleString("en-IN")}`;
   const formattedMrp = `₹${mrpPrice.toLocaleString("en-IN")}`;
 
   return (
-    <section id="home" className="relative w-full bg-[#060709] overflow-hidden">
+    <section
+      id="home"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full h-[calc(100svh-42px)] sm:h-[calc(100svh-48px)] md:h-[calc(100dvh-52px)] lg:h-[calc(100vh-56px)] min-h-[540px] sm:min-h-[600px] md:min-h-[640px] lg:min-h-[680px] max-h-[820px] 2xl:max-h-[880px] flex items-center overflow-hidden bg-slate-950 select-none group touch-pan-y"
+    >
       {/* ========================================================= */}
-      {/* DESKTOP HERO (Flow 3 / 2222-191 Exact Layout)             */}
+      {/* SLIDE 1: Corporate & Facility Care Hero Banner            */}
       {/* ========================================================= */}
-      <div className="hidden md:flex relative w-full min-h-[max(600px,calc(100vh-60px))] max-h-[840px] flex-col justify-center items-start px-10 lg:px-[80px] pt-[108px] pb-[32px] bg-[#060709] isolation-auto">
-        {/* Background Photo framed right so technician head, cap & vacuum stay unclipped */}
-        <div className="absolute inset-y-0 right-0 w-full lg:w-[66%] z-0">
+      <div
+        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+          currentSlide === 0
+            ? "opacity-100 z-10 pointer-events-auto"
+            : "opacity-0 z-0 pointer-events-none"
+        }`}
+      >
+        <div className="sm:hidden absolute inset-0 z-0">
           <Image
             src="/All%20the%20images/01-hero/corporate-facility-hero.png"
-            alt="Corporate facility technician operating PROMEC portable cleaning system"
-            fill
-            priority
-            sizes="66vw"
-            className="object-cover object-top"
-          />
-          <div className="absolute inset-y-0 left-0 w-44 lg:w-64 bg-gradient-to-r from-[#060709] via-[#060709]/80 to-transparent pointer-events-none" />
-        </div>
-
-        {/* Contrast Overlay Matching Flow 3 Desktop */}
-        <div
-          className="absolute inset-0 z-[1] pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(6, 7, 9, 0.99) 0%, rgba(6, 7, 9, 0.92) 34%, rgba(6, 7, 9, 0.35) 56%, rgba(6, 7, 9, 0.04) 100%)",
-          }}
-        />
-
-        {/* Hero Copy & CTAs (scales gracefully for 1366x660 laptops and 1440x900 desktops) */}
-        <div className="relative z-[2] w-full max-w-[640px] flex flex-col items-start gap-[clamp(10px,1.8vh,18px)]">
-          <p className="font-open-sans font-bold text-[clamp(13px,1.8vh,17px)] leading-[1.25] tracking-[0.12em] uppercase text-white">
-            CORDLESS. POWERFUL. PORTABLE.
-          </p>
-
-          <h1 className="font-montserrat font-extrabold text-[clamp(46px,8vh,78px)] leading-[1.04] tracking-[-0.015em] text-white uppercase">
-            CLEAN MORE.
-            <br />
-            MOVE FREELY.
-          </h1>
-
-          <p className="font-open-sans font-semibold text-[clamp(15px,2vh,19px)] leading-[1.38] text-white max-w-[610px]">
-            A portable cleaning solution for offices, commercial spaces and facility-maintenance teams.
-          </p>
-
-          <p className="font-open-sans font-normal text-[clamp(14px,1.7vh,16px)] leading-[1.45] text-[#BFC7CF] max-w-[600px]">
-            From entrances and parking areas to outdoor walkways and suitable equipment, AquaForce® 1400 helps make routine cleaning more convenient.
-          </p>
-
-          <p className="font-open-sans font-semibold text-[14px] xl:text-[15px] leading-[1.35] text-white">
-            AquaForce® 1400 — One System. Multiple Cleaning Jobs.
-          </p>
-
-          {/* Price Row — Commercial ₹46,189 (26% OFF MRP ₹62,418) + Carry bag included */}
-          <div className="flex flex-wrap items-center gap-3 pt-0.5">
-            <span className="font-montserrat font-bold text-[28px] leading-[1.2] text-white">
-              {formattedSale}
-            </span>
-            <span className="font-open-sans text-[15px] text-[#9CA3AF] line-through">
-              {formattedMrp}
-            </span>
-            <span className="font-montserrat font-bold text-[12px] px-2 py-0.5 rounded bg-[#6EE7D8]/15 border border-[#6EE7D8]/35 text-[#6EE7D8]">
-              {discountPercent}% OFF
-            </span>
-            <span className="font-open-sans font-normal text-[15px] leading-[1.2] text-[#6EE7D8]">
-              Carry bag included
-            </span>
-          </div>
-
-          {/* Primary & Secondary CTAs */}
-          <div className="flex items-center gap-3 pt-0.5">
-            <button
-              type="button"
-              onClick={openModal}
-              className="w-[166px] h-[46px] bg-[#0066CC] hover:bg-[#0055AD] text-white font-montserrat font-bold text-[12px] leading-[1.2] tracking-[0.02em] uppercase rounded-[4px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <span>BUY NOW</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onInquireNow}
-              className="w-[166px] h-[46px] border border-white/70 hover:bg-white/10 text-white font-montserrat font-bold text-[12px] leading-[1.2] tracking-[0.02em] uppercase rounded-[4px] inline-flex items-center justify-center transition-colors cursor-pointer"
-            >
-              INQUIRE NOW
-            </button>
-          </div>
-
-          <p className="font-open-sans font-bold text-[11px] leading-[1.25] tracking-[0.04em] uppercase text-[#BFC7CF]">
-            NO COST EMI / COD AVAILABLE
-          </p>
-        </div>
-      </div>
-
-      {/* ========================================================= */}
-      {/* MOBILE HERO (Corporate Care Mobile / 2222-596 Exact)      */}
-      {/* ========================================================= */}
-      <div className="md:hidden flex flex-col pt-[60px] bg-[#060709]">
-        {/* Top Photo with Eyebrow bottom-left */}
-        <div className="relative w-full h-[330px] xs:h-[360px] overflow-hidden">
-          <Image
-            src="/All%20the%20images/01-hero/corporate-facility-hero.png"
-            alt="Corporate facility technician operating PROMEC portable cleaning system"
+            alt="Corporate facility technician operating AquaForce unit"
             fill
             priority
             sizes="100vw"
             className="object-cover object-top"
           />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(6,7,9,0.12) 0%, rgba(6,7,9,0.18) 55%, rgba(6,7,9,0.92) 100%)",
-            }}
-          />
-          <p className="absolute bottom-3 left-5 right-5 z-10 font-open-sans font-bold text-[11px] leading-[1.25] tracking-[0.12em] uppercase text-white">
-            CORDLESS. POWERFUL. PORTABLE.
-          </p>
         </div>
 
-        {/* Bottom Dark Content Block */}
-        <div className="px-5 pt-2 pb-8 bg-[#0A0E17] flex flex-col items-start gap-3.5">
-          <h1 className="font-montserrat font-extrabold text-[36px] xs:text-[40px] leading-[1.06] tracking-[-0.015em] text-white uppercase">
+        <div className="hidden sm:block absolute inset-0 z-0">
+          <Image
+            src="/All%20the%20images/01-hero/corporate-facility-hero.png"
+            alt="Corporate facility technician operating AquaForce unit"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[center_14%]"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-44 sm:h-56 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent pointer-events-none" />
+        </div>
+
+        {/* Mobile Slide 1 Bottom Overlay */}
+        <div className="sm:hidden relative z-10 w-full h-full flex flex-col justify-end pointer-events-none">
+          <div className="w-full bg-gradient-to-t from-black via-black/90 via-50% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
+            <p className="text-white font-medium font-open-sans text-[13px] xs:text-[13.5px] leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,1)]">
+              Clean offices, commercial spaces, and facility entrances with AquaForce® 1400 — portable, battery-powered cordless cleaning with zero cables or power sockets needed.
+            </p>
+
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <div className="flex items-baseline gap-2 font-open-sans">
+                <span className="text-white/70 line-through text-xs xs:text-[13px] font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,1)]">
+                  {formattedMrp}
+                </span>
+                <span className="text-white text-2xl xs:text-[26px] font-black tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,1)]">
+                  {formattedSale}
+                </span>
+              </div>
+              <span className="inline-block bg-[#18c49e] font-open-sans text-slate-950 text-[10.5px] font-black px-2.5 py-0.5 rounded-xs uppercase tracking-wider shadow-md">
+                {discountPercent}% OFF
+              </span>
+            </div>
+
+            <div className="mt-2.5">
+              <EmiCodBadges />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mt-3 mb-4 w-full">
+              <button
+                type="button"
+                onClick={openModal}
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0066cc] active:bg-[#0052b3] text-white font-montserrat text-[11.5px] font-black tracking-wider uppercase py-3 rounded-[6px] shadow-xl shadow-blue-600/40 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <span>BUY NOW</span>
+                <ArrowRight className="w-3.5 h-3.5 text-white" />
+              </button>
+              <button
+                type="button"
+                onClick={onInquireNow}
+                className="w-full inline-flex items-center justify-center border border-white/70 bg-black/25 backdrop-blur-xs active:border-white text-white active:bg-white/15 font-open-sans text-[11.5px] font-bold tracking-wider uppercase py-3 rounded-[6px] transition-all active:scale-[0.98] drop-shadow text-center cursor-pointer"
+              >
+                INQUIRE NOW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Slide 1 Bottom Bar (Exact GIG_Workers Slide 1 Alignment) */}
+        <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex-col justify-end pb-8 sm:pb-10 lg:pb-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-8">
+            <div className="max-w-xl">
+              <p className="text-white/95 font-open-sans text-[14px] sm:text-[15.5px] leading-relaxed font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                A portable cleaning solution for offices, commercial spaces and facility-maintenance teams. AquaForce® 1400 — battery-powered convenience with zero cables or power sockets needed.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
+              <div className="flex items-center gap-3 font-open-sans">
+                <span className="text-white/70 line-through text-sm sm:text-base font-semibold drop-shadow">
+                  {formattedMrp}
+                </span>
+                <span className="text-white text-2xl sm:text-3xl font-black tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  {formattedSale}
+                </span>
+                <span className="bg-[#18c49e] text-slate-950 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
+                  {discountPercent}% OFF
+                </span>
+              </div>
+
+              <EmiCodBadges />
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={openModal}
+                  className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] text-white font-montserrat text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                >
+                  <span>BUY NOW</span>
+                  <ArrowRight className="w-4 h-4 text-white" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onInquireNow}
+                  className="inline-flex items-center border border-white/80 hover:border-white text-white hover:bg-white/15 bg-black/40 backdrop-blur-xs font-open-sans text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] transition-all active:scale-[0.98] drop-shadow cursor-pointer"
+                >
+                  INQUIRE NOW
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ========================================================= */}
+      {/* SLIDE 2: Promotional Launch Offer Banner (26% OFF)        */}
+      {/* ========================================================= */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+          currentSlide === 1
+            ? "opacity-100 z-10 pointer-events-auto"
+            : "opacity-0 z-0 pointer-events-none"
+        }`}
+      >
+        <div className="sm:hidden absolute inset-0 z-0">
+          {(mountedSlides.includes(1) || currentSlide === 1) && (
+            <Image
+              src="/images/hero-promo-mobile.webp"
+              alt="AquaForce 1400 Promotional Launch Offer 26% OFF"
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+        </div>
+
+        <div className="hidden sm:block absolute inset-0 z-0">
+          {(mountedSlides.includes(1) || currentSlide === 1) && (
+            <Image
+              src="/images/hero-promo-desktop.webp"
+              alt="AquaForce 1400 Promotional Launch Offer 26% OFF"
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+          <div className="absolute inset-y-0 left-0 w-full sm:w-[72%] lg:w-[60%] bg-gradient-to-r from-slate-950/90 via-slate-950/65 via-65% to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-950/70 via-slate-950/20 to-transparent pointer-events-none" />
+        </div>
+
+        {/* Mobile Slide 2 Overlay */}
+        <div className="sm:hidden relative z-10 w-full h-full flex flex-col justify-end pointer-events-none">
+          <div className="w-full bg-gradient-to-t from-slate-950 via-slate-950/85 via-50% to-transparent pt-12 pb-7 px-4 xs:px-5 pointer-events-auto">
+            <div className="inline-block bg-[#e53e3e] text-white font-inter text-[9.5px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-[3px] shadow-sm mb-1.5 w-fit">
+              PROMOTIONAL LAUNCH OFFER
+            </div>
+
+            <p className="text-white font-inter font-semibold text-base xs:text-lg drop-shadow">
+              Get AQUAFORCE 1400 at
+            </p>
+
+            <h2 className="font-inter text-4xl xs:text-5xl font-black tracking-tight leading-none my-1 bg-gradient-to-b from-white via-[#f0f6ff] to-[#cfe2fe] bg-clip-text text-transparent drop-shadow-md">
+              {discountPercent}% OFF
+            </h2>
+
+            <div className="text-white font-inter text-xs font-bold flex items-center gap-2 mt-1 drop-shadow">
+              <span className="text-white/70 font-normal">
+                MRP: <span className="line-through">{formattedMrp}</span>
+              </span>
+              <span className="text-white font-extrabold ml-1">
+                Offer Price: {formattedSale}
+              </span>
+            </div>
+
+            <div className="mt-2.5">
+              <EmiCodBadges />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mt-3 mb-4 w-full">
+              <button
+                type="button"
+                onClick={openModal}
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0066cc] active:bg-[#0052b3] text-white font-montserrat text-[11.5px] font-black tracking-wider uppercase py-3 rounded-[6px] shadow-xl shadow-blue-600/30 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <span>BUY NOW</span>
+                <ArrowRight className="w-3.5 h-3.5 text-white" />
+              </button>
+              <button
+                type="button"
+                onClick={onInquireNow}
+                className="w-full inline-flex items-center justify-center border border-white/70 bg-black/25 backdrop-blur-xs active:border-white text-white active:bg-white/15 font-open-sans text-[11.5px] font-bold tracking-wider uppercase py-3 rounded-[6px] transition-all active:scale-[0.98] drop-shadow text-center cursor-pointer"
+              >
+                INQUIRE NOW
+              </button>
+            </div>
+
+            <p className="text-white/70 font-inter text-[10.5px] mt-1.5 text-center drop-shadow">
+              Limited-period promotional offer.
+            </p>
+          </div>
+        </div>
+
+        {/* Desktop Slide 2 Left Content */}
+        <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 h-full flex-col justify-center">
+          <div className="max-w-[560px] lg:max-w-[640px] xl:max-w-[700px]">
+            <div className="inline-block bg-[#e53e3e] text-white font-inter text-xs sm:text-[13px] font-black uppercase tracking-wider px-3.5 py-1.5 rounded-[4px] shadow-lg mb-3.5 w-fit drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+              PROMOTIONAL LAUNCH OFFER
+            </div>
+
+            <p className="text-white font-inter font-bold text-xl sm:text-2xl lg:text-[32px] leading-[1.2] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+              Get AQUAFORCE 1400 at
+            </p>
+
+            <h2 className="font-inter text-6xl sm:text-8xl lg:text-[104px] xl:text-[120px] font-black tracking-tight leading-none my-2 text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+              {discountPercent}% OFF
+            </h2>
+
+            <div className="text-white font-inter text-base sm:text-lg font-bold flex items-center gap-2 mt-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+              <span className="text-white/80 font-normal">
+                MRP: <span className="line-through">{formattedMrp}</span>
+              </span>
+              <span className="text-white font-extrabold ml-1 text-lg sm:text-xl">
+                Offer Price: {formattedSale}
+              </span>
+            </div>
+
+            <div className="mt-4 sm:mt-5">
+              <EmiCodBadges />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-6 sm:mt-7">
+              <button
+                type="button"
+                onClick={openModal}
+                className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] text-white font-montserrat text-xs sm:text-sm font-black tracking-wider uppercase px-7 py-3.5 rounded-[4px] shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              >
+                <span>BUY NOW</span>
+                <ArrowRight className="w-4 h-4 text-white" />
+              </button>
+              <button
+                type="button"
+                onClick={onInquireNow}
+                className="inline-flex items-center border border-white/60 hover:border-white text-white hover:bg-white/15 bg-black/20 backdrop-blur-xs font-open-sans text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3.5 rounded-[4px] transition-all active:scale-[0.98] drop-shadow cursor-pointer"
+              >
+                INQUIRE NOW
+              </button>
+            </div>
+
+            <p className="text-white/85 font-inter text-xs mt-3 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+              Limited-period promotional offer.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ========================================================= */}
+      {/* SLIDE 3: Clean More. Move Freely. (Banner 03)            */}
+      {/* ========================================================= */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+          currentSlide === 2
+            ? "opacity-100 z-10 pointer-events-auto"
+            : "opacity-0 z-0 pointer-events-none"
+        }`}
+      >
+        <div className="sm:hidden absolute inset-0 z-0">
+          {(mountedSlides.includes(2) || currentSlide === 2) && (
+            <Image
+              src="/images/ddb6e32690b0fa6bf87a4b7e7df4067442f4d6f8.png"
+              alt="AquaForce 1400 Clean More Move Freely"
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+        </div>
+
+        <div className="hidden sm:block absolute inset-0 z-0">
+          {(mountedSlides.includes(2) || currentSlide === 2) && (
+            <Image
+              src="/images/ddb6e32690b0fa6bf87a4b7e7df4067442f4d6f8.png"
+              alt="AquaForce 1400 Clean More Move Freely"
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+          <div className="absolute inset-y-0 left-0 w-full sm:w-[70%] lg:w-[58%] bg-gradient-to-r from-black/85 via-black/55 via-50% to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+        </div>
+
+        {/* Mobile Slide 3 Overlay */}
+        <div className="sm:hidden relative z-10 w-full h-full flex flex-col justify-end pointer-events-none">
+          <div className="w-full bg-gradient-to-t from-black via-black/90 via-50% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
+            <p className="text-white/80 font-inter text-[10px] xs:text-[11px] font-bold tracking-widest uppercase mb-1 drop-shadow">
+              CORDLESS. POWERFUL. PORTABLE.
+            </p>
+            <h2 className="text-white font-black text-2xl xs:text-3xl leading-tight uppercase drop-shadow">
+              CLEAN MORE.
+              <br />
+              MOVE FREELY.
+            </h2>
+            <p className="mt-1.5 text-white/90 font-open-sans text-[12.5px] xs:text-[13px] leading-relaxed drop-shadow">
+              One complete portable cleaning system for offices, entrances, parking areas, and commercial facility teams.
+            </p>
+
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <div className="flex items-baseline gap-2 font-open-sans">
+                <span className="text-white/70 line-through text-xs xs:text-[13px] font-semibold drop-shadow">
+                  {formattedMrp}
+                </span>
+                <span className="text-white text-2xl xs:text-[26px] font-black tracking-tight drop-shadow">
+                  {formattedSale}
+                </span>
+              </div>
+              <span className="inline-block bg-[#18c49e] font-open-sans text-slate-950 text-[10.5px] font-black px-2.5 py-0.5 rounded-xs uppercase tracking-wider shadow-md">
+                {discountPercent}% OFF
+              </span>
+            </div>
+
+            <div className="mt-2.5">
+              <EmiCodBadges />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mt-3 mb-4 w-full">
+              <button
+                type="button"
+                onClick={openModal}
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0066cc] active:bg-[#0052b3] text-white font-montserrat text-[11.5px] font-black tracking-wider uppercase py-3 rounded-[6px] shadow-xl shadow-blue-600/40 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <span>BUY NOW</span>
+                <ArrowRight className="w-3.5 h-3.5 text-white" />
+              </button>
+              <button
+                type="button"
+                onClick={onInquireNow}
+                className="w-full inline-flex items-center justify-center border border-white/70 bg-black/25 backdrop-blur-xs active:border-white text-white active:bg-white/15 font-open-sans text-[11.5px] font-bold tracking-wider uppercase py-3 rounded-[6px] transition-all active:scale-[0.98] drop-shadow text-center cursor-pointer"
+              >
+                INQUIRE NOW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Slide 3 Left-Aligned Content */}
+        <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex-col justify-center max-w-2xl lg:max-w-3xl pt-8">
+          <p className="text-white/80 font-inter text-xs sm:text-sm lg:text-[15px] font-bold tracking-[0.2em] uppercase mb-2 sm:mb-3 drop-shadow">
+            CORDLESS. POWERFUL. PORTABLE.
+          </p>
+
+          <h2 className="text-white font-black text-4xl sm:text-6xl lg:text-[68px] xl:text-[76px] tracking-tight leading-[1.05] uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
             CLEAN MORE.
             <br />
             MOVE FREELY.
-          </h1>
+          </h2>
 
-          <p className="font-open-sans font-normal text-[14px] leading-[1.55] text-[#CBD5E1]">
-            A portable cleaning solution for offices, commercial spaces and facility-maintenance teams. From entrances and parking areas to outdoor walkways and suitable equipment, AquaForce® 1400 helps make routine cleaning more convenient.
+          <p className="mt-3 sm:mt-4 text-white/90 font-open-sans text-[14px] sm:text-[15.5px] lg:text-[16.5px] leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            One complete portable cleaning system for offices, entrances, parking areas, and commercial facility-maintenance teams.
           </p>
 
-          <p className="font-open-sans font-semibold text-[14px] leading-[1.4] text-white">
-            AquaForce® 1400 — One System. Multiple Cleaning Jobs.
-          </p>
-
-          {/* Price Row (Mobile 2222-596: ₹46,189 + white Carry bag included) */}
-          <div className="flex flex-wrap items-baseline gap-2.5 pt-0.5">
-            <span className="font-montserrat font-bold text-[26px] leading-[1.2] text-white">
-              {formattedSale}
-            </span>
-            <span className="font-open-sans text-[14px] text-[#9CA3AF] line-through">
+          <div className="mt-4 sm:mt-5 flex items-center gap-3 font-open-sans">
+            <span className="text-white/70 line-through text-sm sm:text-base font-semibold drop-shadow">
               {formattedMrp}
             </span>
-            <span className="font-montserrat font-bold text-[11px] text-[#6EE7D8]">
-              {discountPercent}% OFF
+            <span className="text-white text-2xl sm:text-3xl font-black tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {formattedSale}
             </span>
-            <span className="font-open-sans font-normal text-[13.5px] text-white">
-              Carry bag included
+            <span className="bg-[#18c49e] text-slate-950 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
+              {discountPercent}% OFF
             </span>
           </div>
 
-          <div className="w-full flex flex-col gap-3 pt-1">
+          <div className="mt-3">
+            <EmiCodBadges />
+          </div>
+
+          <div className="mt-4 sm:mt-5 flex items-center gap-3">
             <button
               type="button"
               onClick={openModal}
-              className="w-full h-[46px] bg-[#0066CC] hover:bg-[#0055AD] active:bg-[#004A99] text-white font-montserrat font-bold text-[12.5px] tracking-[0.04em] uppercase rounded-[4px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] text-white font-montserrat text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <span>BUY NOW</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              <ArrowRight className="w-4 h-4 text-white" />
             </button>
-
             <button
               type="button"
               onClick={onInquireNow}
-              className="w-full h-[46px] border border-white/60 hover:bg-white/10 text-white font-montserrat font-bold text-[12.5px] tracking-[0.04em] uppercase rounded-[4px] inline-flex items-center justify-center transition-colors cursor-pointer"
+              className="inline-flex items-center border border-white/80 hover:border-white text-white hover:bg-white/15 bg-black/40 backdrop-blur-xs font-open-sans text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] transition-all active:scale-[0.98] drop-shadow cursor-pointer"
             >
               INQUIRE NOW
             </button>
           </div>
-
-          <p className="font-open-sans font-bold text-[11px] leading-[1.25] tracking-[0.06em] uppercase text-[#9CA3AF] pt-0.5">
-            NO COST EMI / COD AVAILABLE
-          </p>
         </div>
+      </div>
+
+      {/* ========================================================= */}
+      {/* SLIDE 4: Facility Care System Showcase (Banner 04)        */}
+      {/* ========================================================= */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+          currentSlide === 3
+            ? "opacity-100 z-10 pointer-events-auto"
+            : "opacity-0 z-0 pointer-events-none"
+        }`}
+      >
+        <div className="sm:hidden absolute inset-0 z-0">
+          {(mountedSlides.includes(3) || currentSlide === 3) && (
+            <Image
+              src="/images/96d06aea517050284afde1950bfdf9f9a3e1b689.png"
+              alt="AquaForce 1400 Corporate Facility Washing System"
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+        </div>
+
+        <div className="hidden sm:block absolute inset-0 z-0">
+          {(mountedSlides.includes(3) || currentSlide === 3) && (
+            <Image
+              src="/images/96d06aea517050284afde1950bfdf9f9a3e1b689.png"
+              alt="AquaForce 1400 Corporate Facility Washing System"
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+          <div className="absolute inset-x-0 bottom-0 h-44 sm:h-52 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent pointer-events-none" />
+        </div>
+
+        {/* Mobile Slide 4 Overlay */}
+        <div className="sm:hidden relative z-10 w-full h-full flex flex-col justify-end pointer-events-none">
+          <div className="w-full bg-gradient-to-t from-black via-black/90 via-50% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
+            <p className="text-white font-medium font-open-sans text-[13px] xs:text-[13.5px] leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,1)]">
+              Clean anywhere across commercial complexes with AquaForce® 1400 — high-pressure battery performance with carry bag included.
+            </p>
+
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <div className="flex items-baseline gap-2 font-open-sans">
+                <span className="text-white/70 line-through text-xs xs:text-[13px] font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,1)]">
+                  {formattedMrp}
+                </span>
+                <span className="text-white text-2xl xs:text-[26px] font-black tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,1)]">
+                  {formattedSale}
+                </span>
+              </div>
+              <span className="inline-block bg-[#18c49e] font-open-sans text-slate-950 text-[10.5px] font-black px-2.5 py-0.5 rounded-xs uppercase tracking-wider shadow-md">
+                {discountPercent}% OFF
+              </span>
+            </div>
+
+            <div className="mt-2.5">
+              <EmiCodBadges />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mt-3 mb-4 w-full">
+              <button
+                type="button"
+                onClick={openModal}
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#0066cc] active:bg-[#0052b3] text-white font-montserrat text-[11.5px] font-black tracking-wider uppercase py-3 rounded-[6px] shadow-xl shadow-blue-600/40 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <span>BUY NOW</span>
+                <ArrowRight className="w-3.5 h-3.5 text-white" />
+              </button>
+              <button
+                type="button"
+                onClick={onInquireNow}
+                className="w-full inline-flex items-center justify-center border border-white/70 bg-black/25 backdrop-blur-xs active:border-white text-white active:bg-white/15 font-open-sans text-[11.5px] font-bold tracking-wider uppercase py-3 rounded-[6px] transition-all active:scale-[0.98] drop-shadow text-center cursor-pointer"
+              >
+                INQUIRE NOW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Slide 4 Bottom Content Bar */}
+        <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex-col justify-end pb-8 sm:pb-10 lg:pb-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-8">
+            <div className="max-w-xl">
+              <p className="text-white/95 font-open-sans text-[14px] sm:text-[15.5px] leading-relaxed font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                From entrances and parking areas to outdoor walkways and suitable equipment, AquaForce® 1400 — One System. Multiple Cleaning Jobs.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
+              <div className="flex items-center gap-3 font-open-sans">
+                <span className="text-white/70 line-through text-sm sm:text-base font-semibold drop-shadow">
+                  {formattedMrp}
+                </span>
+                <span className="text-white text-2xl sm:text-3xl font-black tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  {formattedSale}
+                </span>
+                <span className="bg-[#18c49e] text-slate-950 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
+                  {discountPercent}% OFF
+                </span>
+              </div>
+
+              <EmiCodBadges />
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={openModal}
+                  className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] text-white font-montserrat text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                >
+                  <span>BUY NOW</span>
+                  <ArrowRight className="w-4 h-4 text-white" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onInquireNow}
+                  className="inline-flex items-center border border-white/80 hover:border-white text-white hover:bg-white/15 bg-black/40 backdrop-blur-xs font-open-sans text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] transition-all active:scale-[0.98] drop-shadow cursor-pointer"
+                >
+                  INQUIRE NOW
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ========================================================= */}
+      {/* Carousel Indicators (4 Slides)                            */}
+      {/* ========================================================= */}
+      <div className="absolute bottom-1 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 sm:gap-2">
+        {[0, 1, 2, 3].map((idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => setCurrentSlide(idx)}
+            className="p-1.5 cursor-pointer focus:outline-none"
+            aria-label={`Go to Slide ${idx + 1}`}
+          >
+            <div
+              className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
+                currentSlide === idx
+                  ? "w-7 sm:w-8 bg-white"
+                  : "w-1.5 sm:w-2 bg-white/40 hover:bg-white/70"
+              }`}
+            />
+          </button>
+        ))}
       </div>
     </section>
   );

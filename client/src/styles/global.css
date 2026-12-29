@@ -1847,3 +1847,32 @@
     align-items: flex-start;
   }
 }
+
+/* Sliding Right-to-Left Animations for Performance Video / Image */
+@keyframes slideOutToLeft {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slideInFromRight {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.anim-slide-out-left,
+.animate-slide-out-left {
+  animation: slideOutToLeft 650ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.anim-slide-in-right,
+.animate-slide-in-right {
+  animation: slideInFromRight 650ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}

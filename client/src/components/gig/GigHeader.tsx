@@ -1,15 +1,50 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { X, ArrowRight } from "lucide-react";
 import Image from "./NextImage";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import {
+  X,
+  ArrowRight,
+  ChevronDown,
+  Car,
+  Bike,
+  Home,
+  Building2,
+} from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "Features", href: "#features" },
-  { label: "How It Works", href: "#how-it-works" },
 ];
 
-function MenuHamburgerIcon({ size = 24 }: { size?: number }) {
+const CATEGORY_ITEMS = [
+  {
+    name: "Autocare",
+    desc: "Vehicle pressure washing",
+    href: "https://www.promectools.in/aquaforceforautocare",
+    icon: Car,
+  },
+  {
+    name: "Service Partners",
+    desc: "Delivery & rider partners",
+    href: "https://www.promectools.in/aquaforceforgigworkers",
+    icon: Bike,
+  },
+  {
+    name: "Home Care",
+    desc: "Driveway & domestic cleaning",
+    action: "bulk_modal" as const,
+    category: "Home Care",
+    icon: Home,
+  },
+  {
+    name: "Corporate & Facility Care",
+    desc: "Industrial & commercial fleets",
+    href: "/",
+    icon: Building2,
+  },
+];
+
+function TwoLineMenuIcon({ size = 22 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -21,9 +56,8 @@ function MenuHamburgerIcon({ size = 24 }: { size?: number }) {
       strokeLinecap="round"
       aria-hidden="true"
     >
-      <line x1="3" y1="6.5" x2="21" y2="6.5" />
-      <line x1="3" y1="12" x2="21" y2="12" />
-      <line x1="3" y1="17.5" x2="21" y2="17.5" />
+      <line x1="4" y1="8.5" x2="20" y2="8.5" />
+      <line x1="4" y1="15.5" x2="20" y2="15.5" />
     </svg>
   );
 }
@@ -37,8 +71,56 @@ interface GigHeaderProps {
 export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: GigHeaderProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
+  const [mobileNavbarCategoriesOpen, setMobileNavbarCategoriesOpen] = useState(false);
+  const categoriesRef = useRef<HTMLDivElement>(null);
+  const categoriesPinnedRef = useRef(false);
+  const categoriesCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const location = useLocation();
   const navigate = useNavigate();
+
+  const clearCategoriesCloseTimer = () => {
+    if (categoriesCloseTimerRef.current) {
+      clearTimeout(categoriesCloseTimerRef.current);
+      categoriesCloseTimerRef.current = null;
+    }
+  };
+
+  const closeCategoriesMenu = () => {
+    clearCategoriesCloseTimer();
+    categoriesPinnedRef.current = false;
+    setCategoriesOpen(false);
+  };
+
+  const handleCategoriesMouseEnter = () => {
+    clearCategoriesCloseTimer();
+    setCategoriesOpen(true);
+  };
+
+  const handleCategoriesMouseLeave = () => {
+    if (categoriesPinnedRef.current) return;
+    clearCategoriesCloseTimer();
+    categoriesCloseTimerRef.current = setTimeout(() => {
+      if (!categoriesPinnedRef.current) {
+        setCategoriesOpen(false);
+      }
+    }, 140);
+  };
+
+  const handleCategoriesButtonClick = () => {
+    clearCategoriesCloseTimer();
+    if (!categoriesOpen) {
+      categoriesPinnedRef.current = true;
+      setCategoriesOpen(true);
+    } else if (!categoriesPinnedRef.current) {
+      categoriesPinnedRef.current = true;
+    } else {
+      categoriesPinnedRef.current = false;
+      setCategoriesOpen(false);
+    }
+  };
 
   const handleNavClick = (e: React.MouseEvent, href: string) => {
     if (href.startsWith("#")) {
@@ -57,8 +139,28 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
   };
 
   useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (categoriesRef.current && !categoriesRef.current.contains(e.target as Node)) {
+        closeCategoriesMenu();
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeCategoriesMenu();
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+      clearCategoriesCloseTimer();
+    };
+  }, []);
+
+  useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 30);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -66,41 +168,49 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "unset";
+    if (open || mobileNavbarCategoriesOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [open]);
+  }, [open, mobileNavbarCategoriesOpen]);
 
   const isPillActive = scrolled && !solid;
 
   return (
     <header
       className={`${solid ? "sticky self-stretch w-full" : "fixed"} left-0 right-0 z-50 transition-all duration-300 ease-in-out ${
-        solid
-          ? "top-0 px-0 md:px-[60px] bg-[#060709] border-b border-white/10"
-          : isPillActive
-          ? "top-0 md:top-3 px-0 md:px-[60px] pointer-events-none"
-          : "top-0 md:top-[30px] px-0 md:px-[60px] pointer-events-none"
+        isPillActive
+          ? "top-3 sm:top-4 px-3 sm:px-6 md:px-8 pointer-events-none"
+          : solid
+          ? "top-0 px-4 sm:px-8 lg:px-12 pointer-events-auto bg-black/95 border-b border-white/10"
+          : "top-0 px-4 sm:px-8 lg:px-12 pointer-events-auto bg-gradient-to-b from-black/50 via-black/20 to-transparent"
       }`}
     >
       <div
         className={`mx-auto transition-all duration-300 ease-in-out flex items-center justify-between pointer-events-auto ${
-          solid
-            ? "max-w-[1320px] w-full h-[60px] md:h-[73px] px-4 md:px-0"
-            : isPillActive
-            ? "w-full md:max-w-[1320px] h-[60px] md:h-[68px] px-4 md:px-[24px] bg-[#060709] md:bg-[#060709]/95 md:rounded-[8px] md:border md:border-white/15 md:backdrop-blur-md md:shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-            : "w-full md:max-w-[1320px] h-[60px] md:h-[73px] px-4 md:px-[18px] bg-[#060709] md:bg-transparent md:border-0 md:outline-none"
+          isPillActive
+            ? "max-w-[1240px] w-full h-[54px] sm:h-[62px] px-4 sm:px-6 lg:px-8 rounded-xl sm:rounded-2xl bg-black/95 backdrop-blur-md border border-white/20 shadow-[0_12px_36px_rgba(0,0,0,0.7)]"
+            : "max-w-[1440px] w-full h-[64px] sm:h-[76px] lg:h-[82px] bg-transparent border-b border-transparent shadow-none"
         }`}
       >
         {/* PROMEC Brand Logo */}
         <Link
           to="/"
           onClick={(e) => handleNavClick(e, "#home")}
-          className="flex items-center shrink-0 select-none cursor-pointer transition-opacity hover:opacity-85"
+          className="flex items-center group shrink-0 select-none cursor-pointer transition-opacity hover:opacity-85"
           aria-label="PROMEC Home"
         >
-          <div className="relative w-[150px] h-[20px] md:w-[220.59px] md:h-[25px]">
+          <div
+            className={`relative transition-all duration-300 shrink-0 ${
+              isPillActive
+                ? "w-[125px] h-[26px] sm:w-[155px] sm:h-[32px] lg:w-[185px] lg:h-[36px]"
+                : "w-[135px] h-[28px] sm:w-[170px] sm:h-[34px] lg:w-[200px] lg:h-[40px]"
+            }`}
+          >
             <Image
               src="/images/promec-logo.svg"
               alt="PROMEC"
@@ -112,57 +222,214 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
           </div>
         </Link>
 
-        {/* Center Navigation Links (Desktop Flow 3: Home | Features | How It Works) */}
-        <nav className="hidden md:flex items-center justify-center gap-9 lg:gap-[36px]">
+        {/* Center Navigation Links */}
+        <nav className="hidden md:flex items-center gap-7 lg:gap-11">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className="font-open-sans font-semibold text-[14px] leading-[1.2] text-white/95 hover:text-white transition-colors whitespace-nowrap"
+              className="text-[14.5px] lg:text-[16px] font-semibold text-white/90 hover:text-white transition-colors tracking-normal drop-shadow-sm hover:drop-shadow"
             >
               {link.label}
             </a>
           ))}
+
+          {/* Categories Dropdown */}
+          <div
+            ref={categoriesRef}
+            className="relative"
+            onMouseEnter={handleCategoriesMouseEnter}
+            onMouseLeave={handleCategoriesMouseLeave}
+          >
+            <button
+              type="button"
+              onClick={handleCategoriesButtonClick}
+              aria-expanded={categoriesOpen}
+              className="flex items-center gap-1.5 text-[14.5px] lg:text-[16px] font-semibold text-white/90 hover:text-white transition-colors tracking-normal drop-shadow-sm hover:drop-shadow cursor-pointer select-none py-1 group"
+            >
+              <span>Categories</span>
+              <ChevronDown
+                size={16}
+                className={`transition-transform duration-200 ${
+                  categoriesOpen ? "rotate-180 text-white" : "text-white/70 group-hover:text-white"
+                }`}
+              />
+            </button>
+
+            {categoriesOpen && (
+              <div
+                className={`absolute top-full left-0 z-50 animate-in fade-in slide-in-from-top-2 duration-150 ${
+                  isPillActive ? "pt-4 sm:pt-5" : "pt-5 sm:pt-6"
+                }`}
+              >
+                <div className="w-[285px] sm:w-[295px] bg-black/95 backdrop-blur-2xl border border-white/15 rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.85)] p-2 space-y-0.5">
+                  {CATEGORY_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    if (item.action === "bulk_modal") {
+                      return (
+                        <button
+                          key={item.name}
+                          type="button"
+                          onClick={() => {
+                            closeCategoriesMenu();
+                            if (onInquireNow) onInquireNow();
+                            else onBuyNow();
+                          }}
+                          className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors text-left group/item cursor-pointer"
+                        >
+                          <div className="w-7 h-7 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover/item:scale-105">
+                            <Icon size={22} strokeWidth={2} className="text-white" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[13.5px] font-bold text-white font-montserrat leading-tight tracking-normal">
+                              {item.name}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 font-open-sans leading-tight mt-0.5">
+                              {item.desc}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    }
+
+                    const isExternal = item.href?.startsWith("http");
+                    const linkClassName =
+                      "flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors text-left group/item cursor-pointer";
+                    const content = (
+                      <>
+                        <div className="w-7 h-7 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover/item:scale-105">
+                          <Icon size={22} strokeWidth={2} className="text-white" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13.5px] font-bold text-white font-montserrat leading-tight tracking-normal">
+                            {item.name}
+                          </div>
+                          <div className="text-[11px] text-zinc-400 font-open-sans leading-tight mt-0.5">
+                            {item.desc}
+                          </div>
+                        </div>
+                      </>
+                    );
+
+                    if (isExternal) {
+                      return (
+                        <a
+                          key={item.name}
+                          href={item.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setTimeout(closeCategoriesMenu, 150)}
+                          className={linkClassName}
+                        >
+                          {content}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <Link
+                        key={item.name}
+                        to={item.href || "/"}
+                        onClick={closeCategoriesMenu}
+                        className={linkClassName}
+                      >
+                        {content}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* Desktop Right Action Button (Flow 3 / 2222-191: clean white BUY NOW) */}
-        <div className="hidden md:flex items-center">
+        {/* Buy Now & My Account Action Buttons */}
+        <div className="hidden md:flex items-center gap-3 lg:gap-4">
+          <button
+            type="button"
+            onClick={() => navigate("/account")}
+            title="My Account"
+            aria-label="My Account"
+            className="flex items-center justify-center w-[36px] h-[36px] sm:w-[38px] sm:h-[38px] rounded-full overflow-hidden transition-all hover:scale-105 active:scale-95 cursor-pointer shrink-0 shadow-sm"
+          >
+            <div className="relative w-full h-full">
+              <Image
+                src="/images/user-3d-avatar.png"
+                alt="My Account"
+                fill
+                className="object-cover"
+              />
+            </div>
+          </button>
+
           <button
             type="button"
             onClick={onBuyNow}
-            className="inline-flex items-center justify-center w-[136px] h-[46px] bg-white hover:bg-slate-100 text-[#0F1729] font-montserrat text-[12px] font-bold tracking-[0.02em] uppercase rounded-[6px] shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-[#0f172a] text-xs font-bold tracking-wider uppercase px-5 lg:px-6 py-2 sm:py-2.5 rounded-[6px] shadow-sm transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer font-montserrat"
           >
-            BUY NOW
+            <span>BUY NOW</span>
+            <ArrowRight size={13} className="text-[#0f172a] stroke-[2.5]" />
           </button>
         </div>
 
-        {/* Mobile Hamburger Button (2222-596 clean dark top bar) */}
-        <button
-          type="button"
-          className="md:hidden text-white p-1.5 -mr-1 hover:bg-white/10 rounded-lg focus:outline-none transition-colors cursor-pointer"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle menu"
-          aria-expanded={open}
-        >
-          {open ? <X size={24} /> : <MenuHamburgerIcon size={24} />}
-        </button>
+        {/* Mobile Header Action Buttons */}
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileNavbarCategoriesOpen((v) => !v);
+              if (open) setOpen(false);
+            }}
+            className={`flex items-center gap-1 text-[12px] sm:text-[13px] font-semibold px-2.5 py-1 sm:py-1.5 rounded-full border transition-all active:scale-95 cursor-pointer font-montserrat shrink-0 ${
+              mobileNavbarCategoriesOpen
+                ? "bg-white text-black border-white shadow-[0_0_12px_rgba(255,255,255,0.4)]"
+                : "text-white/95 bg-white/10 hover:bg-white/15 border-white/20 backdrop-blur-md"
+            }`}
+            aria-label="Categories menu"
+            aria-expanded={mobileNavbarCategoriesOpen}
+          >
+            <span>Categories</span>
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-200 ${
+                mobileNavbarCategoriesOpen ? "rotate-180" : "text-white/70"
+              }`}
+            />
+          </button>
+
+          <button
+            type="button"
+            className="text-white p-2 -mr-1 hover:bg-white/10 rounded-lg focus:outline-none transition-colors cursor-pointer"
+            onClick={() => {
+              setOpen((v) => !v);
+              if (mobileNavbarCategoriesOpen) setMobileNavbarCategoriesOpen(false);
+            }}
+            aria-label="Toggle menu"
+          >
+            {open ? <X size={22} /> : <TwoLineMenuIcon size={22} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Dropdown Menu with Backdrop */}
       {open && (
         <>
           <div
-            className="md:hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 pointer-events-auto"
+            className="md:hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 transition-opacity pointer-events-auto"
             onClick={() => setOpen(false)}
           />
-          <div className="md:hidden fixed top-[64px] left-4 right-4 z-50 bg-[#0B0E14] border border-white/15 p-5 rounded-2xl shadow-2xl pointer-events-auto">
-            <nav className="flex flex-col gap-1.5">
+          <div
+            className={`md:hidden fixed left-4 right-4 z-50 bg-black/95 border border-white/20 p-5 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 pointer-events-auto ${
+              isPillActive ? "top-[72px]" : "top-[70px]"
+            }`}
+          >
+            <nav className="flex flex-col gap-2 max-w-[1440px] mx-auto">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
-                  className="font-open-sans text-[15px] font-semibold text-white/90 hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/10 transition-colors"
+                  className="text-[16px] font-semibold text-white/90 hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/10 active:bg-white/15 transition-colors"
                   onClick={(e) => {
                     setOpen(false);
                     handleNavClick(e, link.href);
@@ -172,29 +439,111 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
                 </a>
               ))}
 
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setMobileCategoriesOpen((v) => !v)}
+                  className="w-full flex items-center justify-between text-[16px] font-semibold text-white/90 hover:text-white py-2 px-3 rounded-lg hover:bg-white/10 transition-colors cursor-pointer text-left"
+                >
+                  <span>Categories</span>
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-200 ${
+                      mobileCategoriesOpen ? "rotate-180 text-white" : "text-white/60"
+                    }`}
+                  />
+                </button>
+
+                {mobileCategoriesOpen && (
+                  <div className="pl-2 pr-1 py-1.5 space-y-1 animate-in fade-in duration-150">
+                    {CATEGORY_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      if (item.action === "bulk_modal") {
+                        return (
+                          <button
+                            key={item.name}
+                            type="button"
+                            onClick={() => {
+                              setOpen(false);
+                              if (onInquireNow) onInquireNow();
+                              else onBuyNow();
+                            }}
+                            className="w-full flex items-center gap-3.5 py-2.5 px-3 rounded-xl text-white/90 hover:text-white hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors text-left cursor-pointer"
+                          >
+                            <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                              <Icon size={26} strokeWidth={2} className="text-white" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[15px] font-bold text-white font-montserrat leading-tight">
+                                {item.name}
+                              </div>
+                              <div className="text-[12px] text-zinc-400 font-open-sans leading-normal mt-0.5">
+                                {item.desc}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      }
+
+                      const isExternal = item.href?.startsWith("http");
+                      const mobileClass =
+                        "flex items-center gap-3.5 py-2.5 px-3 rounded-xl text-white/90 hover:text-white hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors";
+                      const mobileContent = (
+                        <>
+                          <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                            <Icon size={26} strokeWidth={2} className="text-white" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[15px] font-bold text-white font-montserrat leading-tight">
+                              {item.name}
+                            </div>
+                            <div className="text-[12px] text-zinc-400 font-open-sans leading-normal mt-0.5">
+                              {item.desc}
+                            </div>
+                          </div>
+                        </>
+                      );
+
+                      if (isExternal) {
+                        return (
+                          <a
+                            key={item.name}
+                            href={item.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setTimeout(() => setOpen(false), 150)}
+                            className={mobileClass}
+                          >
+                            {mobileContent}
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <Link
+                          key={item.name}
+                          to={item.href || "/"}
+                          onClick={() => setOpen(false)}
+                          className={mobileClass}
+                        >
+                          {mobileContent}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   navigate("/account");
                 }}
-                className="w-full text-left font-open-sans text-[15px] font-semibold text-white/90 hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between text-[16px] font-semibold text-white/90 hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/10 active:bg-white/15 transition-colors cursor-pointer text-left"
               >
-                My Account
+                <span>My Account</span>
               </button>
-
-              {onInquireNow && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    onInquireNow();
-                  }}
-                  className="w-full text-left font-open-sans text-[15px] font-semibold text-white/90 hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  Inquire Now
-                </button>
-              )}
 
               <button
                 type="button"
@@ -202,12 +551,114 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
                   setOpen(false);
                   onBuyNow();
                 }}
-                className="mt-3 w-full inline-flex items-center justify-center gap-2 bg-[#0066CC] hover:bg-[#0055AD] text-white font-montserrat text-[12px] font-bold tracking-wider uppercase h-[46px] rounded-[6px] cursor-pointer transition-colors"
+                className="mt-2 w-full inline-flex items-center justify-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] active:bg-[#004799] text-white text-xs font-bold tracking-wider uppercase px-5 py-3.5 rounded-[8px] shadow-lg shadow-blue-600/30 cursor-pointer active:scale-98 transition-all font-montserrat"
               >
                 <span>BUY NOW</span>
                 <ArrowRight className="w-4 h-4 text-white shrink-0" />
               </button>
             </nav>
+          </div>
+        </>
+      )}
+
+      {/* Mobile Categories Dropdown Menu */}
+      {mobileNavbarCategoriesOpen && (
+        <>
+          <div
+            className="md:hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 transition-opacity pointer-events-auto"
+            onClick={() => setMobileNavbarCategoriesOpen(false)}
+          />
+          <div
+            className={`md:hidden fixed left-4 right-4 z-50 bg-black/95 backdrop-blur-2xl border border-white/15 p-2.5 rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.85)] animate-in fade-in slide-in-from-top-2 duration-200 pointer-events-auto max-w-[310px] mx-auto ${
+              isPillActive ? "top-[70px] sm:top-[76px]" : "top-[72px] sm:top-[86px]"
+            }`}
+          >
+            <div className="flex items-center justify-end px-1 pb-1">
+              <button
+                type="button"
+                onClick={() => setMobileNavbarCategoriesOpen(false)}
+                className="text-white/60 hover:text-white p-0.5 rounded cursor-pointer"
+                aria-label="Close categories"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className="space-y-0.5">
+              {CATEGORY_ITEMS.map((item) => {
+                const Icon = item.icon;
+                if (item.action === "bulk_modal") {
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() => {
+                        setMobileNavbarCategoriesOpen(false);
+                        if (onInquireNow) onInquireNow();
+                        else onBuyNow();
+                      }}
+                      className="w-full flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors text-left group/item cursor-pointer"
+                    >
+                      <div className="w-7 h-7 flex items-center justify-center shrink-0">
+                        <Icon size={22} strokeWidth={2} className="text-white" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-bold text-white font-montserrat leading-tight">
+                          {item.name}
+                        </div>
+                        <div className="text-[10.5px] text-zinc-400 font-open-sans leading-tight mt-0.5">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                }
+
+                const isExternal = item.href?.startsWith("http");
+                const linkClassName =
+                  "flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors text-left group/item cursor-pointer";
+                const content = (
+                  <>
+                    <div className="w-7 h-7 flex items-center justify-center shrink-0">
+                      <Icon size={22} strokeWidth={2} className="text-white" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-bold text-white font-montserrat leading-tight">
+                        {item.name}
+                      </div>
+                      <div className="text-[10.5px] text-zinc-400 font-open-sans leading-tight mt-0.5">
+                        {item.desc}
+                      </div>
+                    </div>
+                  </>
+                );
+
+                if (isExternal) {
+                  return (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setTimeout(() => setMobileNavbarCategoriesOpen(false), 150)}
+                      className={linkClassName}
+                    >
+                      {content}
+                    </a>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.href || "/"}
+                    onClick={() => setMobileNavbarCategoriesOpen(false)}
+                    className={linkClassName}
+                  >
+                    {content}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </>
       )}
