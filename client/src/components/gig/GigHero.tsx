@@ -344,10 +344,10 @@ export default function GigHero({
       </div>
 
       {/* ========================================================= */}
-      {/* SLIDE 3: Clean More. Move Freely. (Banner 03)            */}
+      {/* SLIDE 3: Complete Outdoor Cleaning (Uploaded Banner 3)    */}
       {/* ========================================================= */}
       <div
-        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+        className={`absolute inset-0 transition-opacity duration-700 ease-in-out bg-[#060709] ${
           currentSlide === 2
             ? "opacity-100 z-10 pointer-events-auto"
             : "opacity-0 z-0 pointer-events-none"
@@ -356,42 +356,51 @@ export default function GigHero({
         <div className="sm:hidden absolute inset-0 z-0">
           {(mountedSlides.includes(2) || currentSlide === 2) && (
             <Image
-              src="/images/ddb6e32690b0fa6bf87a4b7e7df4067442f4d6f8.png"
-              alt="AquaForce 1400 Clean More Move Freely"
+              src="/All%20the%20images/01-hero/corporate-outdoor-cleaning-hero.png"
+              alt="AquaForce 1400 Complete Outdoor Cleaning for Facilities"
               fill
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-cover object-top"
             />
           )}
         </div>
 
-        <div className="hidden sm:block absolute inset-0 z-0">
+        <div className="hidden sm:block absolute inset-y-0 right-0 w-full lg:w-[68%] z-0">
           {(mountedSlides.includes(2) || currentSlide === 2) && (
             <Image
-              src="/images/ddb6e32690b0fa6bf87a4b7e7df4067442f4d6f8.png"
-              alt="AquaForce 1400 Clean More Move Freely"
+              src="/All%20the%20images/01-hero/corporate-outdoor-cleaning-hero.png"
+              alt="AquaForce 1400 Complete Outdoor Cleaning for Facilities"
               fill
-              sizes="100vw"
-              className="object-cover object-center"
+              sizes="68vw"
+              className="object-cover object-top"
             />
           )}
-          <div className="absolute inset-y-0 left-0 w-full sm:w-[70%] lg:w-[58%] bg-gradient-to-r from-black/85 via-black/55 via-50% to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+          <div className="absolute inset-y-0 left-0 w-44 lg:w-64 bg-gradient-to-r from-[#060709] via-[#060709]/85 to-transparent pointer-events-none" />
+          <div className="hidden sm:block absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
         </div>
+        <div
+          className="hidden sm:block absolute inset-0 z-[1] pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(6,7,9,0.99) 0%, rgba(6,7,9,0.92) 34%, rgba(6,7,9,0.35) 56%, rgba(6,7,9,0.04) 100%)",
+          }}
+        />
 
         {/* Mobile Slide 3 Overlay */}
         <div className="sm:hidden relative z-10 w-full h-full flex flex-col justify-end pointer-events-none">
-          <div className="w-full bg-gradient-to-t from-black via-black/90 via-50% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
+          <div className="w-full bg-gradient-to-t from-black via-black/90 via-55% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
             <p className="text-white/80 font-inter text-[10px] xs:text-[11px] font-bold tracking-widest uppercase mb-1 drop-shadow">
-              CORDLESS. POWERFUL. PORTABLE.
+              POWERFUL. PORTABLE. VERSATILE.
             </p>
             <h2 className="text-white font-black text-2xl xs:text-3xl leading-tight uppercase drop-shadow">
-              CLEAN MORE.
+              COMPLETE
               <br />
-              MOVE FREELY.
+              OUTDOOR CLEANING
+              <br />
+              <span className="text-slate-300">FOR YOUR FACILITY.</span>
             </h2>
             <p className="mt-1.5 text-white/90 font-open-sans text-[12.5px] xs:text-[13px] leading-relaxed drop-shadow">
-              One complete portable cleaning system for offices, entrances, parking areas, and commercial facility teams.
+              Remove dirt, dust and tough stains from entrances, walkways, parking bays and more with AquaForce® 1400 PSI TECH.
             </p>
 
             <div className="mt-2.5 flex items-center gap-2.5">
@@ -432,21 +441,27 @@ export default function GigHero({
           </div>
         </div>
 
-        {/* Desktop Slide 3 Left-Aligned Content */}
+        {/* Desktop Slide 3 Left-Aligned Content (Exact Uploaded Banner 3 Alignment) */}
         <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex-col justify-center max-w-2xl lg:max-w-3xl pt-8">
-          <p className="text-white/80 font-inter text-xs sm:text-sm lg:text-[15px] font-bold tracking-[0.2em] uppercase mb-2 sm:mb-3 drop-shadow">
-            CORDLESS. POWERFUL. PORTABLE.
+          <p className="text-white/85 font-inter text-xs sm:text-sm lg:text-[15px] font-bold tracking-[0.2em] uppercase mb-2 sm:mb-3 drop-shadow">
+            POWERFUL. PORTABLE. VERSATILE.
           </p>
 
-          <h2 className="text-white font-black text-4xl sm:text-6xl lg:text-[68px] xl:text-[76px] tracking-tight leading-[1.05] uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
-            CLEAN MORE.
+          <h2 className="text-white font-black text-4xl sm:text-5xl lg:text-[58px] xl:text-[64px] tracking-tight leading-[1.06] uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
+            COMPLETE
             <br />
-            MOVE FREELY.
+            OUTDOOR CLEANING
+            <br />
+            <span className="text-slate-300">FOR YOUR FACILITY.</span>
           </h2>
 
           <p className="mt-3 sm:mt-4 text-white/90 font-open-sans text-[14px] sm:text-[15.5px] lg:text-[16.5px] leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            One complete portable cleaning system for offices, entrances, parking areas, and commercial facility-maintenance teams.
+            Remove dirt, dust and tough stains from driveways, patios, walls and walkways with AquaForce® 1400 PSI TECH.
           </p>
+
+          <div className="mt-3 sm:mt-4">
+            <EmiCodBadges />
+          </div>
 
           <div className="mt-4 sm:mt-5 flex items-center gap-3 font-open-sans">
             <span className="text-white/70 line-through text-sm sm:text-base font-semibold drop-shadow">
@@ -458,10 +473,6 @@ export default function GigHero({
             <span className="bg-[#18c49e] text-slate-950 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
               {discountPercent}% OFF
             </span>
-          </div>
-
-          <div className="mt-3">
-            <EmiCodBadges />
           </div>
 
           <div className="mt-4 sm:mt-5 flex items-center gap-3">
@@ -485,10 +496,10 @@ export default function GigHero({
       </div>
 
       {/* ========================================================= */}
-      {/* SLIDE 4: Facility Care System Showcase (Banner 04)        */}
+      {/* SLIDE 4: Clean More. Move Freely. (Uploaded Banner 4)    */}
       {/* ========================================================= */}
       <div
-        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+        className={`absolute inset-0 transition-opacity duration-700 ease-in-out bg-[#060709] ${
           currentSlide === 3
             ? "opacity-100 z-10 pointer-events-auto"
             : "opacity-0 z-0 pointer-events-none"
@@ -497,33 +508,49 @@ export default function GigHero({
         <div className="sm:hidden absolute inset-0 z-0">
           {(mountedSlides.includes(3) || currentSlide === 3) && (
             <Image
-              src="/images/96d06aea517050284afde1950bfdf9f9a3e1b689.png"
-              alt="AquaForce 1400 Corporate Facility Washing System"
+              src="/All%20the%20images/01-hero/corporate-office-glass-cleaning-hero.png"
+              alt="AquaForce 1400 Clean More Move Freely Glass Facade Cleaning"
               fill
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-cover object-top"
             />
           )}
         </div>
 
-        <div className="hidden sm:block absolute inset-0 z-0">
+        <div className="hidden sm:block absolute inset-y-0 right-0 w-full lg:w-[68%] z-0">
           {(mountedSlides.includes(3) || currentSlide === 3) && (
             <Image
-              src="/images/96d06aea517050284afde1950bfdf9f9a3e1b689.png"
-              alt="AquaForce 1400 Corporate Facility Washing System"
+              src="/All%20the%20images/01-hero/corporate-office-glass-cleaning-hero.png"
+              alt="AquaForce 1400 Clean More Move Freely Glass Facade Cleaning"
               fill
-              sizes="100vw"
-              className="object-cover object-center"
+              sizes="68vw"
+              className="object-cover object-top"
             />
           )}
-          <div className="absolute inset-x-0 bottom-0 h-44 sm:h-52 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent pointer-events-none" />
+          <div className="absolute inset-y-0 left-0 w-44 lg:w-64 bg-gradient-to-r from-[#060709] via-[#060709]/85 to-transparent pointer-events-none" />
+          <div className="hidden sm:block absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
         </div>
+        <div
+          className="hidden sm:block absolute inset-0 z-[1] pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(6,7,9,0.99) 0%, rgba(6,7,9,0.92) 34%, rgba(6,7,9,0.35) 56%, rgba(6,7,9,0.04) 100%)",
+          }}
+        />
 
         {/* Mobile Slide 4 Overlay */}
         <div className="sm:hidden relative z-10 w-full h-full flex flex-col justify-end pointer-events-none">
-          <div className="w-full bg-gradient-to-t from-black via-black/90 via-50% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
-            <p className="text-white font-medium font-open-sans text-[13px] xs:text-[13.5px] leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,1)]">
-              Clean anywhere across commercial complexes with AquaForce® 1400 — high-pressure battery performance with carry bag included.
+          <div className="w-full bg-gradient-to-t from-black via-black/90 via-55% to-transparent pt-14 pb-7 px-4 xs:px-5 pointer-events-auto">
+            <p className="text-white/80 font-inter text-[10px] xs:text-[11px] font-bold tracking-widest uppercase mb-1 drop-shadow">
+              CORDLESS. POWERFUL. PORTABLE.
+            </p>
+            <h2 className="text-white font-black text-2xl xs:text-3xl leading-tight uppercase drop-shadow">
+              CLEAN MORE.
+              <br />
+              MOVE FREELY.
+            </h2>
+            <p className="mt-1.5 text-white/90 font-open-sans text-[12.5px] xs:text-[13px] leading-relaxed drop-shadow">
+              A portable cleaning solution for offices, commercial spaces and facility-maintenance teams.
             </p>
 
             <div className="mt-2.5 flex items-center gap-2.5">
@@ -564,48 +591,58 @@ export default function GigHero({
           </div>
         </div>
 
-        {/* Desktop Slide 4 Bottom Content Bar */}
-        <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex-col justify-end pb-8 sm:pb-10 lg:pb-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-8">
-            <div className="max-w-xl">
-              <p className="text-white/95 font-open-sans text-[14px] sm:text-[15.5px] leading-relaxed font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                From entrances and parking areas to outdoor walkways and suitable equipment, AquaForce® 1400 — One System. Multiple Cleaning Jobs.
-              </p>
-            </div>
+        {/* Desktop Slide 4 Left-Aligned Content (Exact Uploaded Banner 4 Alignment) */}
+        <div className="hidden sm:flex relative z-10 w-full px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex-col justify-center max-w-2xl lg:max-w-3xl pt-8">
+          <p className="text-white/85 font-inter text-xs sm:text-sm lg:text-[15px] font-bold tracking-[0.2em] uppercase mb-2 sm:mb-3 drop-shadow">
+            CORDLESS. POWERFUL. PORTABLE.
+          </p>
 
-            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
-              <div className="flex items-center gap-3 font-open-sans">
-                <span className="text-white/70 line-through text-sm sm:text-base font-semibold drop-shadow">
-                  {formattedMrp}
-                </span>
-                <span className="text-white text-2xl sm:text-3xl font-black tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                  {formattedSale}
-                </span>
-                <span className="bg-[#18c49e] text-slate-950 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
-                  {discountPercent}% OFF
-                </span>
-              </div>
+          <h2 className="text-white font-black text-4xl sm:text-6xl lg:text-[64px] xl:text-[72px] tracking-tight leading-[1.05] uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
+            CLEAN MORE.
+            <br />
+            MOVE FREELY.
+          </h2>
 
-              <EmiCodBadges />
+          <p className="mt-3 sm:mt-4 text-white/95 font-open-sans text-[14px] sm:text-[15.5px] lg:text-[16.5px] leading-relaxed max-w-xl font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            A portable cleaning solution for offices, commercial spaces and facility-maintenance teams.
+          </p>
 
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={openModal}
-                  className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] text-white font-montserrat text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                >
-                  <span>BUY NOW</span>
-                  <ArrowRight className="w-4 h-4 text-white" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onInquireNow}
-                  className="inline-flex items-center border border-white/80 hover:border-white text-white hover:bg-white/15 bg-black/40 backdrop-blur-xs font-open-sans text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] transition-all active:scale-[0.98] drop-shadow cursor-pointer"
-                >
-                  INQUIRE NOW
-                </button>
-              </div>
-            </div>
+          <p className="mt-2 text-[#BFC7CF] font-open-sans text-[13.5px] sm:text-[14.5px] leading-relaxed max-w-xl">
+            From entrances and parking areas to outdoor walkways and suitable equipment, AquaForce® 1400 helps make routine cleaning more convenient.
+          </p>
+
+          <div className="mt-4 flex items-center gap-3 font-open-sans">
+            <span className="text-white/70 line-through text-sm sm:text-base font-semibold drop-shadow">
+              {formattedMrp}
+            </span>
+            <span className="text-white text-2xl sm:text-3xl font-black tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {formattedSale}
+            </span>
+            <span className="bg-[#18c49e] text-slate-950 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
+              {discountPercent}% OFF
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <EmiCodBadges />
+          </div>
+
+          <div className="mt-4 sm:mt-5 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={openModal}
+              className="inline-flex items-center gap-2 bg-[#0066cc] hover:bg-[#0052b3] text-white font-montserrat text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              <span>BUY NOW</span>
+              <ArrowRight className="w-4 h-4 text-white" />
+            </button>
+            <button
+              type="button"
+              onClick={onInquireNow}
+              className="inline-flex items-center border border-white/80 hover:border-white text-white hover:bg-white/15 bg-black/40 backdrop-blur-xs font-open-sans text-xs sm:text-sm font-black tracking-wider uppercase px-6 sm:px-7 py-3 rounded-[4px] transition-all active:scale-[0.98] drop-shadow cursor-pointer"
+            >
+              INQUIRE NOW
+            </button>
           </div>
         </div>
       </div>
