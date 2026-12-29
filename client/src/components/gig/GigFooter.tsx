@@ -274,20 +274,11 @@ export default function GigFooter({ stickyReveal = false }: GigFooterProps) {
           style={reducedMotion ? undefined : { y: containerY, opacity: containerOpacity }}
           className="max-w-[1360px] mx-auto w-full flex flex-col relative"
         >
-          {/* Mobile Brand Mark (2222-596: left-aligned PROMEC logo) */}
-          <div className="sm:hidden mb-6">
-            <img
-              src="/images/promec-logo.svg"
-              alt="PROMEC"
-              className="h-[22px] w-auto object-contain object-left"
-            />
-          </div>
-
-          {/* 1. Top Header Row: Left stacked on Mobile (2222-596), Centered on Desktop (2222-191) */}
+          {/* 1. Top Navigation: Centered 2x2 Grid on Mobile, Single Centered Row on Desktop */}
           <div className="relative z-30 w-full mb-[28px] sm:mb-0">
             <nav
               aria-label="Footer navigation"
-              className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center sm:justify-center gap-y-[16px] sm:gap-[44px] text-[15px] sm:text-[14.5px] font-normal tracking-[0.015em] text-[#f4f4f5] sm:text-[#e4e4e7] font-open-sans"
+              className="grid grid-cols-2 max-w-[310px] mx-auto sm:max-w-none sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center justify-items-center gap-y-[18px] gap-x-[24px] sm:gap-[44px] text-[15px] sm:text-[14.5px] font-normal tracking-[0.015em] text-[#f4f4f5] sm:text-[#e4e4e7] font-open-sans text-center"
             >
               <button
                 type="button"
@@ -353,13 +344,13 @@ export default function GigFooter({ stickyReveal = false }: GigFooterProps) {
             </nav>
           </div>
 
-          {/* 2. Middle Giant Brand Watermark: PROMEC (Desktop / Tablet, hidden on Mobile per 2222-596) */}
+          {/* 2. Middle Giant Brand Watermark: PROMEC (Visible on Mobile & Desktop) */}
           <div
             aria-hidden="true"
-            className="hidden sm:flex w-full items-center justify-center text-center mt-[48px] mb-[60px] select-none pointer-events-none overflow-hidden relative z-[1]"
+            className="flex w-full items-center justify-center text-center mt-[8px] mb-[26px] sm:mt-[48px] sm:mb-[60px] select-none pointer-events-none overflow-hidden relative z-[1]"
           >
             <motion.span
-              style={reducedMotion ? undefined : { y: watermarkY }}
+              style={reducedMotion || !isDesktop ? undefined : { y: watermarkY }}
               className="block w-full bg-transparent"
             >
               <PromecWordmark />
@@ -370,9 +361,9 @@ export default function GigFooter({ stickyReveal = false }: GigFooterProps) {
           <div className="w-full h-px bg-white/[0.14] mb-[22px] sm:mb-[26px]" />
 
           {/* 4. Sub-Footer Bottom Bar */}
-          <div className="w-full flex flex-col xl:flex-row items-start sm:items-center justify-between gap-[18px] xl:gap-[20px] text-[12.5px] text-[#a1a1aa] font-open-sans relative z-[2]">
-            {/* Social Media Icons (Desktop / Tablet, omitted on Mobile per 2222-596) */}
-            <div className="hidden sm:flex order-1 xl:order-2 items-center justify-center gap-[20px] text-[#e4e4e7]">
+          <div className="w-full flex flex-col xl:flex-row items-center justify-between gap-[18px] xl:gap-[20px] text-[12.5px] text-[#a1a1aa] font-open-sans relative z-[2]">
+            {/* Social Media Icons (Centered on Mobile & Tablet, Center on Desktop) */}
+            <div className="flex order-1 xl:order-2 items-center justify-center gap-[22px] sm:gap-[20px] text-white sm:text-[#e4e4e7]">
               <a
                 href="https://www.facebook.com/promecindia"
                 target="_blank"
@@ -433,7 +424,7 @@ export default function GigFooter({ stickyReveal = false }: GigFooterProps) {
             </div>
 
             {/* Legal Links */}
-            <div className="order-1 xl:order-3 w-full sm:w-auto flex flex-wrap xl:flex-nowrap items-center justify-start sm:justify-center xl:justify-end gap-x-[10px] gap-y-[8px] text-[12.5px] text-[#9ca3af] sm:text-[#a1a1aa]">
+            <div className="order-2 xl:order-3 w-full sm:w-auto flex flex-wrap xl:flex-nowrap items-center justify-center xl:justify-end gap-x-[12px] sm:gap-x-[10px] gap-y-[10px] sm:gap-y-[8px] text-[12px] sm:text-[12.5px] text-[#9ca3af] sm:text-[#a1a1aa]">
               {FOOTER_POLICY_ITEMS.map((item, index) => {
                 const linkClass = "hover:text-white transition-colors whitespace-nowrap";
 
@@ -453,12 +444,24 @@ export default function GigFooter({ stickyReveal = false }: GigFooterProps) {
                       </Link>
                     )}
                     {index < FOOTER_POLICY_ITEMS.length - 1 && (
-                      <span
-                        className="text-white/30 sm:text-white/25 text-[11px] select-none"
-                        aria-hidden="true"
-                      >
-                        |
-                      </span>
+                      index === 1 || index === 3 ? (
+                        <>
+                          <span
+                            className="hidden sm:inline text-white/25 text-[11px] select-none"
+                            aria-hidden="true"
+                          >
+                            |
+                          </span>
+                          <span className="basis-full h-0 sm:hidden" aria-hidden="true" />
+                        </>
+                      ) : (
+                        <span
+                          className="text-white/30 sm:text-white/25 text-[11px] select-none"
+                          aria-hidden="true"
+                        >
+                          |
+                        </span>
+                      )
                     )}
                   </Fragment>
                 );
@@ -466,8 +469,9 @@ export default function GigFooter({ stickyReveal = false }: GigFooterProps) {
             </div>
 
             {/* Copyright */}
-            <div className="order-2 xl:order-1 text-left sm:text-center xl:text-left text-[12px] sm:text-[12.5px] leading-[1.6] sm:leading-normal text-[#9ca3af] sm:text-[#a1a1aa] xl:whitespace-nowrap">
+            <div className="order-3 xl:order-1 text-center xl:text-left text-[12px] sm:text-[12.5px] leading-[1.6] sm:leading-normal text-[#9ca3af] sm:text-[#a1a1aa] xl:whitespace-nowrap">
               &copy; 2026 PROMEC. All rights reserved{" "}
+              <br className="sm:hidden" />
               <span className="whitespace-nowrap">@ AMEC MOBILITY PRIVATE LIMITED</span>
             </div>
           </div>
