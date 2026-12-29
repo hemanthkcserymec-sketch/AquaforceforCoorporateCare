@@ -90,7 +90,7 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
             ? "max-w-[1320px] w-full h-[60px] md:h-[73px] px-4 md:px-0"
             : isPillActive
             ? "w-full md:max-w-[1320px] h-[60px] md:h-[68px] px-4 md:px-[24px] bg-[#060709] md:bg-[#060709]/95 md:rounded-[8px] md:border md:border-white/15 md:backdrop-blur-md md:shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-            : "w-full md:max-w-[1320px] h-[60px] md:h-[73px] px-4 md:px-[18px] bg-[#060709] md:bg-transparent md:rounded-[5px]"
+            : "w-full md:max-w-[1320px] h-[60px] md:h-[73px] px-4 md:px-[18px] bg-[#060709] md:bg-transparent md:border-0 md:outline-none"
         }`}
       >
         {/* PROMEC Brand Logo */}
@@ -126,25 +126,8 @@ export default function GigHeader({ solid = false, onBuyNow, onInquireNow }: Gig
           ))}
         </nav>
 
-        {/* Desktop Right Action Buttons (Account + White BUY NOW) */}
-        <div className="hidden md:flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate("/account")}
-            title="My Account"
-            aria-label="My Account"
-            className="flex items-center justify-center w-[36px] h-[36px] rounded-full overflow-hidden border border-white/25 transition-transform hover:scale-105 active:scale-95 cursor-pointer shrink-0"
-          >
-            <div className="relative w-full h-full">
-              <Image
-                src="/images/user-3d-avatar.png"
-                alt="My Account"
-                fill
-                className="object-cover"
-              />
-            </div>
-          </button>
-
+        {/* Desktop Right Action Button (Flow 3 / 2222-191: clean white BUY NOW) */}
+        <div className="hidden md:flex items-center">
           <button
             type="button"
             onClick={onBuyNow}

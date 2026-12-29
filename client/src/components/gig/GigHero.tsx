@@ -25,7 +25,7 @@ export default function GigHero({
       {/* ========================================================= */}
       {/* DESKTOP HERO (Flow 3 / 2222-191 Exact Layout)             */}
       {/* ========================================================= */}
-      <div className="hidden md:flex relative w-full h-[800px] lg:h-[840px] flex-col justify-center items-start px-10 lg:px-[80px] pt-[120px] pb-[65px] bg-[#060709] isolation-auto">
+      <div className="hidden md:flex relative w-full min-h-[max(600px,calc(100vh-60px))] max-h-[840px] flex-col justify-center items-start px-10 lg:px-[80px] pt-[108px] pb-[32px] bg-[#060709] isolation-auto">
         {/* Background Photo framed right so technician head, cap & vacuum stay unclipped */}
         <div className="absolute inset-y-0 right-0 w-full lg:w-[66%] z-0">
           <Image
@@ -48,27 +48,27 @@ export default function GigHero({
           }}
         />
 
-        {/* Hero Copy & CTAs */}
-        <div className="relative z-[2] w-full max-w-[640px] flex flex-col items-start gap-[18px]">
-          <p className="font-open-sans font-bold text-[17px] leading-[1.25] tracking-[0.12em] uppercase text-white">
+        {/* Hero Copy & CTAs (scales gracefully for 1366x660 laptops and 1440x900 desktops) */}
+        <div className="relative z-[2] w-full max-w-[640px] flex flex-col items-start gap-[clamp(10px,1.8vh,18px)]">
+          <p className="font-open-sans font-bold text-[clamp(13px,1.8vh,17px)] leading-[1.25] tracking-[0.12em] uppercase text-white">
             CORDLESS. POWERFUL. PORTABLE.
           </p>
 
-          <h1 className="font-montserrat font-extrabold text-[62px] lg:text-[78px] leading-[1.04] tracking-[-0.015em] text-white uppercase">
+          <h1 className="font-montserrat font-extrabold text-[clamp(46px,8vh,78px)] leading-[1.04] tracking-[-0.015em] text-white uppercase">
             CLEAN MORE.
             <br />
             MOVE FREELY.
           </h1>
 
-          <p className="font-open-sans font-semibold text-[18px] lg:text-[19px] leading-[1.4] text-white max-w-[610px]">
+          <p className="font-open-sans font-semibold text-[clamp(15px,2vh,19px)] leading-[1.38] text-white max-w-[610px]">
             A portable cleaning solution for offices, commercial spaces and facility-maintenance teams.
           </p>
 
-          <p className="font-open-sans font-normal text-[16px] leading-[1.45] text-[#BFC7CF] max-w-[600px]">
+          <p className="font-open-sans font-normal text-[clamp(14px,1.7vh,16px)] leading-[1.45] text-[#BFC7CF] max-w-[600px]">
             From entrances and parking areas to outdoor walkways and suitable equipment, AquaForce® 1400 helps make routine cleaning more convenient.
           </p>
 
-          <p className="font-open-sans font-semibold text-[15px] leading-[1.35] text-white">
+          <p className="font-open-sans font-semibold text-[14px] xl:text-[15px] leading-[1.35] text-white">
             AquaForce® 1400 — One System. Multiple Cleaning Jobs.
           </p>
 

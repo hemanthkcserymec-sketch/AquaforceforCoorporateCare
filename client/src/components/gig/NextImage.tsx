@@ -36,8 +36,8 @@ export const Image: React.FC<NextImageProps> = ({
     <img
       src={src}
       alt={alt}
-      loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
+      loading="eager"
+      decoding="sync"
       className={className}
       style={fillStyle}
       {...rest}
