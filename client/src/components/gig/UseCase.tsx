@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "./NextImage";
 import type { CorporateApplication } from "../../types";
 
@@ -67,32 +67,39 @@ export default function UseCase({ applications }: UseCaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const currentItem = items[activeIndex] || items[0];
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % items.length);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [activeIndex, items.length]);
+
   return (
     <section
       id="use-cases"
-      className="w-full py-12 px-4 md:py-[72px] md:px-[80px] bg-white flex flex-col items-center gap-8 md:gap-[40px]"
+      className="w-full py-9 px-4 md:py-[36px] md:px-[80px] bg-white flex flex-col items-center gap-5 md:gap-[20px]"
     >
       {/* Section Heading */}
-      <div className="w-full max-w-[1100px] flex flex-col items-center text-center gap-3 md:gap-[14px]">
+      <div className="w-full max-w-[1100px] flex flex-col items-center text-center gap-1.5 md:gap-[8px]">
         <p className="font-open-sans font-bold text-[11px] md:text-[12px] leading-[1.2] tracking-[0.06em] uppercase text-[#0066CC]">
           CORPORATE &amp; FACILITY CARE APPLICATIONS
         </p>
-        <h2 className="font-montserrat font-medium text-[26px] md:text-[46px] leading-[1.12] text-[#0F1729]">
+        <h2 className="font-montserrat font-medium text-[24px] md:text-[38px] leading-[1.12] text-[#0F1729]">
           One Machine. Multiple Facility Applications.
         </h2>
-        <p className="font-open-sans font-normal text-[14px] md:text-[16px] leading-[1.5] text-[#475569]">
+        <p className="font-open-sans font-normal text-[13.5px] md:text-[15px] leading-[1.4] text-[#475569]">
           Support routine cleaning across a range of suitable workplace and commercial-property areas.
         </p>
       </div>
 
       {/* Interactive Selector Card (2222-191 Desktop / 2222-596 Mobile) */}
-      <div className="w-full max-w-[1312px] md:p-4 bg-white rounded-[12px]">
-        <div className="w-full max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-5 lg:gap-[32px] items-start">
+      <div className="w-full max-w-[920px] bg-white rounded-[12px]">
+        <div className="w-full mx-auto grid grid-cols-1 lg:grid-cols-[260px_minmax(0,500px)] justify-center gap-4 lg:gap-[28px] items-start">
           {/* Tab Selector: 2x3 grid on Mobile/Tablet, Vertical Stack on Desktop */}
           <div
             role="tablist"
             aria-label="Facility applications"
-            className="grid grid-cols-2 md:grid-cols-3 lg:flex lg:flex-col gap-2"
+            className="grid grid-cols-2 md:grid-cols-3 lg:flex lg:flex-col gap-1.5 lg:gap-[6px]"
           >
             {items.map((item, idx) => {
               const isActive = idx === activeIndex;
@@ -103,7 +110,7 @@ export default function UseCase({ applications }: UseCaseProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveIndex(idx)}
-                  className={`w-full min-h-[52px] lg:h-[72px] px-3.5 lg:px-[20px] py-2 rounded-[8px] lg:rounded-[10px] font-open-sans font-bold text-[12.5px] lg:text-[16px] leading-[1.35] lg:leading-[1.45] text-left transition-colors cursor-pointer flex items-center ${
+                  className={`w-full min-h-[46px] lg:h-[50px] px-3 lg:px-[16px] py-1.5 rounded-[8px] lg:rounded-[10px] font-open-sans font-bold text-[12px] lg:text-[14.5px] leading-[1.3] text-left transition-colors cursor-pointer flex items-center ${
                     isActive
                       ? "bg-[#0066CC] text-white"
                       : "bg-[#F3F6FA] hover:bg-[#E5EDF7] text-[#0F1729]"
@@ -115,24 +122,31 @@ export default function UseCase({ applications }: UseCaseProps) {
             })}
           </div>
 
-          {/* Right Preview Panel (Selected Application) */}
-          <div className="flex flex-col items-start gap-3.5 lg:gap-[16px] w-full">
-            <div className="relative w-full aspect-[1050/672] max-h-[540px] rounded-[12px] lg:rounded-[16px] overflow-hidden bg-[#F1F5F9]">
-              <Image
-                src={currentItem.image}
-                alt={currentItem.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 904px"
-                className="object-cover object-center transition-all duration-300"
-              />
+          {/* Right Preview Panel (Reduced compact dimensions so full image + text below fit together) */}
+          <div className="flex flex-col items-center lg:items-start gap-2.5 lg:gap-[10px] w-full">
+            <div className="relative w-full max-w-[320px] sm:max-w-[440px] lg:max-w-[500px] aspect-[1050/672] rounded-[12px] lg:rounded-[14px] overflow-hidden bg-[#F1F5F9]">
+              {items.map((item, idx) => (
+                <Image
+                  key={item.id}
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 440px, 500px"
+                  className={`object-contain object-center transition-opacity duration-500 ${
+                    idx === activeIndex
+                      ? "opacity-100 z-10"
+                      : "opacity-0 z-0 pointer-events-none"
+                  }`}
+                />
+              ))}
             </div>
 
-            <div className="flex flex-col items-start gap-1.5">
-              <h3 className="font-montserrat font-semibold text-[20px] lg:text-[24px] leading-[1.23] text-[#0F1729]">
+            <div className="flex flex-col items-start gap-1 w-full max-w-[320px] sm:max-w-[440px] lg:max-w-[500px] min-h-[68px] lg:min-h-[70px]">
+              <h3 className="font-montserrat font-semibold text-[18px] lg:text-[20px] leading-[1.2] text-[#0F1729]">
                 {currentItem.title}
               </h3>
-              <p className="font-open-sans font-normal text-[14.5px] lg:text-[16px] leading-[1.45] text-[#475569]">
+              <p className="font-open-sans font-normal text-[13.5px] lg:text-[14.5px] leading-[1.4] text-[#475569]">
                 {currentItem.description}
               </p>
             </div>
